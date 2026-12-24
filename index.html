@@ -366,13 +366,16 @@ dialog::backdrop { background: #14263888; }
 }
 @media (max-width:630px) {
   .project-panel,.place-card { top:auto; left:max(8px,env(safe-area-inset-left)); right:max(8px,env(safe-area-inset-right)); bottom:calc(42px + env(safe-area-inset-bottom)); width:auto; max-width:none; margin:0; border:1px solid var(--line); border-radius:16px; }
-  .project-panel,.project-panel:has(#area-panel-content:not([hidden]) .market-snapshot[open]) { max-height:min(46dvh,25rem); overflow:hidden; }
-  .mobile-sheet-toggle { display:flex; flex:none; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:7px 13px; margin:0; border:0; border-bottom:1px solid var(--line); background:var(--white); color:var(--navy); font:750 16px/1.2 var(--sans); text-align:left; }
+  .project-panel,.project-panel:has(#area-panel-content:not([hidden]) .market-snapshot[open]) { max-height:var(--sheet-drag-height,var(--sheet-height,min(46dvh,25rem))); height:var(--sheet-drag-height,auto); overflow:hidden; }
+  .project-panel[data-sheet=expanded] { --sheet-height:min(73dvh,calc(100dvh - 150px)); }
+  .mobile-sheet-toggle { position:relative; display:flex; flex:none; align-items:center; justify-content:space-between; gap:8px; min-height:51px; padding:16px 13px 7px; margin:0; border:0; border-bottom:1px solid var(--line); background:var(--white); color:var(--navy); font:750 16px/1.2 var(--sans); text-align:left; touch-action:none; cursor:grab; user-select:none; }
+  .mobile-sheet-toggle:active { cursor:grabbing; }
+  .mobile-sheet-toggle::before { position:absolute; content:''; left:50%; top:6px; width:30px; height:3px; transform:translateX(-50%); background:#9eb3c7; border-radius:3px; }
   .sheet-chevron { width:9px; height:9px; border-right:2px solid var(--blue-ink); border-bottom:2px solid var(--blue-ink); transform:rotate(45deg); margin:-3px 3px 0 0; flex:none; }
   .mobile-sheet-toggle[aria-expanded=false] { border:0; }
   .mobile-sheet-toggle[aria-expanded=false] .sheet-chevron { transform:rotate(225deg); margin-top:4px; }
-  .project-panel[data-collapsed=true] > :not(.mobile-sheet-toggle) { display:none !important; }
-  .viewport:has(#project-panel:not([hidden]):not([data-collapsed=true])):has(#place-card[hidden]) #back { display:none; }
+  .project-panel[data-sheet=collapsed]:not([data-dragging]) > :not(.mobile-sheet-toggle) { display:none !important; }
+  .viewport:has(#project-panel:not([hidden]):not([data-sheet=collapsed])):has(#place-card[hidden]) #back { display:none; }
   .project-panel .panel-navigation { display:flex; flex:none; gap:8px; padding:0 10px; border-bottom:1px solid var(--line); }
   .project-panel .panel-navigation .area-back { min-height:44px; padding:4px 3px; border:0; box-shadow:none; background:transparent; font-size:12px; }
   #area-panel-content { display:flex; flex-direction:column; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
@@ -396,6 +399,30 @@ dialog::backdrop { background: #14263888; }
   .map-foot { font-size:9px; gap:7px; }
 }
 
+.gesture-guide-menu { display:none; }
+#mobile-gesture-guide { width:min(27rem,calc(100% - 26px)); max-height:calc(100dvh - 24px); margin:auto; padding:17px; background:var(--white); color:var(--navy); overflow:auto; }
+#mobile-gesture-guide h2 { margin:0 0 12px; font-size:22px; }
+#mobile-gesture-guide ul { display:grid; gap:6px; list-style:none; margin:0 0 13px; padding:0; }
+#mobile-gesture-guide li { display:grid; grid-template-columns:58px 1fr; gap:11px; align-items:center; padding:5px 0; font-size:13px; color:var(--sub); }
+#mobile-gesture-guide li strong { display:block; margin-bottom:2px; color:var(--navy); font-size:14px; }
+#mobile-gesture-guide form { float:none; display:flex; justify-content:flex-end; }
+#mobile-gesture-guide button { min-height:44px; min-width:78px; color:#fff; background:var(--navy); border-color:var(--navy); font-size:14px; }
+.gesture-demo { position:relative; display:block; width:58px; height:42px; border-radius:8px; background:var(--pale); overflow:hidden; }
+.gesture-demo i { position:absolute; top:13px; left:calc(22px + var(--start-x,0px)); width:14px; height:14px; border:2px solid #2277b5; background:#8fd0f6; border-radius:50%; box-shadow:0 0 0 3px #3a91cd30; animation:atlas-gesture 2s ease-in-out infinite; }
+.gesture-pan i { --start-x:-11px; --gesture-x:22px; }
+.gesture-angle i { --start-x:-9px; --gesture-x:4px; --gesture-y:10px; top:7px; }
+.gesture-angle i+i { --start-x:10px; }
+.gesture-pinch i { --start-x:-13px; --gesture-x:8px; }
+.gesture-pinch i+i { --start-x:13px; --gesture-x:-8px; }
+.gesture-sheet::before { content:''; position:absolute; bottom:-6px; left:8px; width:42px; height:18px; background:#fff; border:1px solid #91b8d4; border-radius:6px 6px 0 0; }
+.gesture-sheet i { top:23px; --gesture-y:-15px; }
+@keyframes atlas-gesture {
+  0%,18%,100% { transform:translate(0,0); }
+  62%,78% { transform:translate(var(--gesture-x,0px),var(--gesture-y,0px)); }
+}
+@media (prefers-reduced-motion:reduce) { .gesture-demo i { animation:none; } }
+#mobile-gesture-guide[data-no-motion=true] .gesture-demo i { animation:none; }
+
 </style>
 </head>
 <body>
@@ -411,7 +438,7 @@ dialog::backdrop { background: #14263888; }
           <span class="map-mode" id="mode">Dubai overview</span>
           <a class="quiet developer-directory-link" id="developer-directory-link" href="developers.html">Developers</a>
         </div>
-        <div class="settings"><button class="quiet" id="motion" type="button" aria-pressed="false">Reduced motion</button><button class="quiet" id="sources" type="button">Map sources</button></div>
+        <div class="settings"><button class="quiet" id="motion" type="button" aria-pressed="false">Reduced motion</button><button class="quiet" id="sources" type="button">Map sources</button><button class="quiet gesture-guide-menu" id="open-gesture-guide" type="button">Map gestures</button></div>
         <details class="mobile-rail-key"><summary>Rail legend</summary><div id="mobile-rail-key"></div></details>
       </div>
     </header>
@@ -443,7 +470,8 @@ dialog::backdrop { background: #14263888; }
       <button type="button" id="plus" aria-label="Zoom in">+</button><button type="button" id="minus" aria-label="Zoom out">−</button><button type="button" id="metro-toggle" aria-pressed="true">Rail</button><div class="metro-key" id="metro-key" aria-label="Rail legend"></div>
     </div>
     <aside class="project-panel" id="project-panel" aria-labelledby="projects-title" hidden>
-      <button class="mobile-sheet-toggle" id="panel-toggle" type="button" aria-expanded="true" aria-controls="area-panel-content project-meta masterplan-details"><span id="mobile-panel-title"></span><span class="sheet-chevron" aria-hidden="true"></span></button>
+      <button class="mobile-sheet-toggle" id="panel-toggle" type="button" aria-expanded="true" aria-describedby="mobile-sheet-help" aria-controls="area-panel-content project-meta masterplan-details"><span id="mobile-panel-title"></span><span class="sheet-chevron" aria-hidden="true"></span></button>
+      <span class="sr" id="mobile-sheet-help">Swipe up or down to resize this panel, or use the up and down arrow keys.</span>
       <nav class="panel-navigation" aria-label="Map navigation">
         <button type="button" class="quiet area-back" id="area-back"><span aria-hidden="true">←</span> Back to Dubai map</button>
         <button type="button" class="quiet area-back" id="development-back" hidden><span aria-hidden="true">←</span> <span id="development-back-label"></span></button>
@@ -516,6 +544,16 @@ dialog::backdrop { background: #14263888; }
     <noscript><p style="padding:60px 20px;color:#fff">Enable JavaScript to explore Business Bay and Dubai Islands on the map.</p></noscript>
 </main>
 <div id="status" class="sr" role="status"></div>
+<dialog id="mobile-gesture-guide" aria-labelledby="gesture-guide-title">
+  <h2 id="gesture-guide-title">Move around the map</h2>
+  <ul>
+    <li><span class="gesture-demo gesture-pan" aria-hidden="true"><i></i></span><span><strong>Drag with one finger</strong>Move around the map.</span></li>
+    <li><span class="gesture-demo gesture-angle" aria-hidden="true"><i></i><i></i></span><span><strong>Drag with two fingers</strong>Move sideways to rotate, or up and down to tilt.</span></li>
+    <li><span class="gesture-demo gesture-pinch" aria-hidden="true"><i></i><i></i></span><span><strong>Pinch with two fingers</strong>Zoom in or out.</span></li>
+    <li><span class="gesture-demo gesture-sheet" aria-hidden="true"><i></i></span><span><strong>Swipe the panel handle</strong>Swipe up for more details or down to show more of the map.</span></li>
+  </ul>
+  <form method="dialog"><button class="quiet" autofocus>Got it</button></form>
+</dialog>
 <dialog id="credits" aria-labelledby="credits-title">
   <form method="dialog"><button class="quiet">Close</button></form>
   <h2 id="credits-title">Map sources</h2>
@@ -9521,10 +9559,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports={positionMas
       atlasMenu.focus();
     }
   });
+  const gestureGuide=$('mobile-gesture-guide');
+  const gestureGuideKey='atlas-gestures-seen';
+  function openGestureGuide() {
+    gestureGuide.dataset.noMotion=String(noMotion);
+    gestureGuide.showModal();
+  }
+  gestureGuide.addEventListener('close',()=>{
+    try { localStorage.setItem(gestureGuideKey,'true'); } catch {}
+  });
+  document.addEventListener('DOMContentLoaded',()=>{
+    if (window.self!==window.top || !matchMedia('(max-width:740px) and (pointer:coarse)').matches) return;
+    try { if (localStorage.getItem(gestureGuideKey)) return; } catch {}
+    const welcome=$('academy-access');
+    if (welcome.open) welcome.addEventListener('close',openGestureGuide,{once:true});
+    else openGestureGuide();
+  },{once:true});
   atlasMenuActions.addEventListener('click',event=>{
-    if (!menuOpen() || !event.target.closest('a,#sources')) return;
+    if (!menuOpen() || !event.target.closest('a,#sources,#open-gesture-guide')) return;
     atlasMenu.focus({preventScroll:true});
     closeAtlasMenu();
+    if (event.target.id==='open-gesture-guide') openGestureGuide();
   });
   searchInput.addEventListener('focus',()=>{
     closeAtlasMenu();
@@ -9613,16 +9668,54 @@ if (typeof module !== 'undefined' && module.exports) module.exports={positionMas
   const tabs=[$('projects-tab'),...nearbyGroups.map(({tab})=>tab),roadsTab];
   const communityDetails=$('masterplan-details');
   const panelToggle=$('panel-toggle');
-  let panelSelection=null;
-  function setPanelCollapsed(collapsed) {
-    projectPanel.dataset.collapsed=String(collapsed);
-    panelToggle.setAttribute('aria-expanded',String(!collapsed));
+  const panelSizes=['collapsed','compact','expanded'];
+  let panelSelection=null,panelDrag=null,ignorePanelClick=false;
+  function setPanelSize(size) {
+    projectPanel.dataset.sheet=size;
+    panelToggle.setAttribute('aria-expanded',String(size!=='collapsed'));
   }
-  panelToggle.addEventListener('click',()=>{
-    setPanelCollapsed(panelToggle.getAttribute('aria-expanded')==='true');
+  function movePanel(direction) {
+    const index=panelSizes.indexOf(projectPanel.dataset.sheet);
+    setPanelSize(panelSizes[clamp(index+direction,0,panelSizes.length-1)]);
     if (active && showingPlaces()) follow(placesView(active),310);
     schedule();
+  }
+  panelToggle.addEventListener('click',event=>{
+    if (ignorePanelClick && event.detail) return;
+    movePanel(projectPanel.dataset.sheet==='collapsed'?1:-1);
   });
+  panelToggle.addEventListener('keydown',event=>{
+    if (event.key!=='ArrowUp' && event.key!=='ArrowDown') return;
+    event.preventDefault();
+    movePanel(event.key==='ArrowUp'?1:-1);
+  });
+  panelToggle.addEventListener('pointerdown',event=>{
+    if (!event.isPrimary || event.button!==0) return;
+    ignorePanelClick=false;
+    panelDrag={id:event.pointerId,y:event.clientY,height:projectPanel.offsetHeight};
+    panelToggle.setPointerCapture(event.pointerId);
+  });
+  panelToggle.addEventListener('pointermove',event=>{
+    if (panelDrag?.id!==event.pointerId) return;
+    const travel=panelDrag.y-event.clientY;
+    if (!ignorePanelClick && Math.abs(travel)<8) return;
+    ignorePanelClick=true;
+    projectPanel.dataset.dragging='';
+    const min=panelToggle.offsetHeight;
+    const max=Math.max(min,Math.min(height*.73,height-150));
+    projectPanel.style.setProperty('--sheet-drag-height',clamp(panelDrag.height+travel,min,max)+'px');
+  });
+  function finishPanelDrag(event) {
+    if (panelDrag?.id!==event.pointerId) return;
+    const travel=panelDrag.y-event.clientY;
+    panelDrag=null;
+    delete projectPanel.dataset.dragging;
+    projectPanel.style.removeProperty('--sheet-drag-height');
+    if (event.type==='pointerup' && Math.abs(travel)>=34) movePanel(Math.sign(travel));
+  }
+  panelToggle.addEventListener('pointerup',finishPanelDrag);
+  panelToggle.addEventListener('pointercancel',finishPanelDrag);
+  panelToggle.addEventListener('lostpointercapture',finishPanelDrag);
   let referenceImageUrl;
   function showProjectReferences(panel,item) {
     const details=$(panel+'-reference');
@@ -9993,7 +10086,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports={positionMas
     const selection=selectedProject??selectedCommunity?.item??active;
     if (selection!==panelSelection) {
       panelSelection=selection;
-      setPanelCollapsed(false);
+      setPanelSize('compact');
       $('area-panel-content').scrollTop=0;
     }
     $('mobile-panel-title').textContent=selectedProject?.name??selectedCommunity?.plan.title??active?.name??'';
@@ -10399,15 +10492,36 @@ if (typeof module !== 'undefined' && module.exports) module.exports={positionMas
 
   let pointer=null;
   const touches=new Map();
-  function touchDistance() {
+  let touchFrame=0,previousGesture=null;
+  function twoFingerPosition() {
     const [a,b]=touches.values();
-    return Math.hypot(a[0]-b[0],a[1]-b[1]);
+    return {x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,distance:Math.hypot(a[0]-b[0],a[1]-b[1])};
+  }
+  function rotateMap(dx,dy) {
+    if (orbitPlaying) setOrbit(false);
+    flight=null;
+    highlight(null);
+    view.bearing+=dx*.006;
+    if (renderer) view.tilt=clamp(view.tilt+dy*.004,selectedProject?.object?27*deg:0,74*deg);
+    schedule();
+  }
+  function updateTwoFingerView() {
+    touchFrame=0;
+    const current=twoFingerPosition();
+    const {x,y,distance}=previousGesture;
+    previousGesture=current;
+    if (orbitPlaying) setOrbit(false);
+    if (distance>0 && current.distance>0 && Math.abs(distance-current.distance)>.5) {
+      zoom(distance/current.distance,0);
+    }
+    rotateMap(current.x-x,current.y-y);
   }
   map.addEventListener('pointerdown',event=>{
     const point=pointInMap(event);
     if (event.pointerType==='touch' && pointer) {
       if (touches.size!==1) return;
       touches.set(event.pointerId,point);
+      previousGesture=twoFingerPosition();
       pointer.moved=true;
       map.setPointerCapture(event.pointerId);
       return;
@@ -10420,11 +10534,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports={positionMas
   map.addEventListener('pointermove',event=>{
     const point=pointInMap(event);
     if (touches.has(event.pointerId)) {
-      const previous=touches.size===2?touchDistance():0;
       touches.set(event.pointerId,point);
-      if (previous) {
-        const distance=touchDistance();
-        if (distance>0 && Math.abs(distance-previous)>.5) zoom(previous/distance,0);
+      if (touches.size===2) {
+        if (!touchFrame) touchFrame=requestAnimationFrame(updateTwoFingerView);
         return;
       }
     }
@@ -10439,18 +10551,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports={positionMas
     if (!pointer.moved && Math.hypot(point[0]-pointer.point[0],point[1]-pointer.point[1])<6) return;
     pointer.moved=true;
     if (hoverCommunity) highlightCommunity(null);
-    if (pointer.button===2 || selectedProject?.object || (renderer&&selectedCommunity)) {
-      if (selectedProject||selectedCommunity) setOrbit(false);
-      flight=null;
-      highlight(null);
-      view.bearing+=(point[0]-pointer.last[0])*.006;
-      if (renderer) view.tilt=clamp(view.tilt+(point[1]-pointer.last[1])*.004,selectedProject?.object?27*deg:0,74*deg);
+    if (event.pointerType!=='touch' && (pointer.button===2 || selectedProject?.object || (renderer&&selectedCommunity))) {
+      rotateMap(point[0]-pointer.last[0],point[1]-pointer.last[1]);
       pointer.last=point;
-      schedule();
       return;
     }
     const before=groundAt(...pointer.last),after=groundAt(...point);
     if (before && after) {
+      if (orbitPlaying) setOrbit(false);
       flight=null;highlight(null);
       view.x=clamp(view.x+before[0]-after[0],-72000,66000);
       view.z=clamp(view.z+before[1]-after[1],-50000,80000);
@@ -10459,7 +10567,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports={positionMas
     pointer.last=point;
   });
   function finishTouch(event) {
-    if (!touches.delete(event.pointerId)) return false;
+    if (!touches.has(event.pointerId)) return false;
+    if (touchFrame) {
+      cancelAnimationFrame(touchFrame);
+      if (event.type==='pointerup') updateTwoFingerView();
+      else touchFrame=0;
+    }
+    touches.delete(event.pointerId);
+    previousGesture=null;
     if (!touches.size) return false;
     const [[id,point]]=touches;
     pointer={id,button:0,point,last:point,moved:true};
